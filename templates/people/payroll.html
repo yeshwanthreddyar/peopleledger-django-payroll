@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Payroll{% endblock %}
+{% block content %}
+<div class="pageline">WORKSPACE / PAYROLL</div>
+<header class="page-head"><div><p class="eyebrow"><span></span> COMPENSATION</p><h1>Payroll and payslips</h1><p>View completed payroll records and download a PDF statement.</p></div></header>
+{% if perms.people.run_payroll %}<section class="panel payroll-run"><div><p class="eyebrow">HR ONLY</p><h2>Run month-end payroll</h2><p>Choose a completed month. Running twice keeps existing payslips unchanged.</p></div><form method="post" class="run-form" action="{% url 'generate-payroll' %}">{% csrf_token %}{{ form.as_div }}<button class="button primary" type="submit">Generate payslips →</button></form></section>{% endif %}
+<section class="panel table-panel"><div class="section-title"><div><p class="eyebrow">PAYROLL LEDGER</p><h2>Payslip records</h2></div><span class="badge neutral">INR</span></div><div class="table-wrap" role="region" aria-label="Payslip records" tabindex="0"><table>
+<thead><tr><th scope="col">Employee</th><th scope="col">Period</th><th scope="col">Eligible days</th><th scope="col">Net pay</th><th scope="col">Statement</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td><strong>{{ row.employee.name }}</strong><small>{{ row.employee.employee_code }}</small></td><td>{{ row.period|date:"F Y" }}</td><td>{{ row.worked_days }} worked + {{ row.paid_leave_days }} paid leave <small>of {{ row.scheduled_days }} scheduled weekdays</small></td><td class="money">₹{{ row.net|floatformat:2 }}</td><td><a class="link" href="{% url 'payslip-pdf' row.pk %}" aria-label="Download {{ row.employee.name }} payslip for {{ row.period|date:'M Y' }}">PDF ↓</a></td></tr>{% empty %}<tr><td colspan="5" class="empty">No payslips yet. They will appear here after HR runs payroll.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<p class="legal-note">Demo formula: base salary × (worked weekdays + approved paid-leave weekdays) ÷ scheduled weekdays. No taxes, statutory deductions or money transfers.</p>
+{% endblock %}

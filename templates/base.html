@@ -1,0 +1,36 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Overview{% endblock %} · PeopleLedger</title>
+  <link rel="stylesheet" href="{% static 'people/style.css' %}">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout {% if not user.is_authenticated %}auth-layout{% endif %}">
+{% if user.is_authenticated %}
+<aside class="sidebar">
+  <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">PL</span><span>PeopleLedger<small>WORKFORCE STUDIO</small></span></a>
+  <nav aria-label="Workspace">
+    <span class="nav-label">Workspace</span>
+    <a {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %} href="{% url 'dashboard' %}"><span aria-hidden="true">◫</span>Overview</a>
+    {% if perms.people.manage_people %}<a {% if request.resolver_match.url_name == 'employees' %}aria-current="page"{% endif %} href="{% url 'employees' %}"><span aria-hidden="true">⊕</span>Employees</a>{% endif %}
+    <a {% if request.resolver_match.url_name == 'attendance' %}aria-current="page"{% endif %} href="{% url 'attendance' %}"><span aria-hidden="true">◷</span>Attendance</a>
+    <a {% if request.resolver_match.url_name == 'leaves' %}aria-current="page"{% endif %} href="{% url 'leaves' %}"><span aria-hidden="true">◇</span>Leave</a>
+    <a {% if request.resolver_match.url_name == 'payroll' %}aria-current="page"{% endif %} href="{% url 'payroll' %}"><span aria-hidden="true">≋</span>Payroll</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="identity"><span class="avatar" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span><div><strong>{{ user.get_full_name|default:user.username }}</strong><small>{% if perms.people.manage_people %}HR workspace{% else %}Personal workspace{% endif %}</small></div></div>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="mini secondary">Sign out</button></form>
+  </div>
+</aside>
+{% endif %}
+<main id="content" tabindex="-1" class="main">
+  {% if messages %}<div class="messages" aria-label="Notifications">{% for message in messages %}<div class="notice {{ message.tags }}" role="{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</div>
+</body>
+</html>

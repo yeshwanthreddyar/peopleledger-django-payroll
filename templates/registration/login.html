@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="auth-head"><a class="brand" href="{% url 'login' %}"><span class="brand-mark" aria-hidden="true">PL</span><span>PeopleLedger<small>WORKFORCE STUDIO</small></span></a><a class="button secondary" href="{% url 'register' %}">Create account</a></div>
+<div class="auth-shell">
+<section class="auth-hero"><p class="eyebrow"><span></span> PEOPLE OPERATIONS, SIMPLIFIED</p><h1>Make work<br>feel human.</h1><p>From clock-in to payday, keep the important records together.</p>{% include "people/artwork.html" %}</section>
+<section class="auth-form panel"><p class="eyebrow">WORKSPACE ACCESS</p><h2>Sign in</h2><p>Enter your PeopleLedger username and password.</p>
+<form method="post" class="stack">{% csrf_token %}{{ form.as_div }}{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button type="submit" class="button primary">Sign in →</button></form>
+<p class="auth-foot">New to PeopleLedger? <a class="link" href="{% url 'register' %}">Create an account</a></p></section>
+</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Access restricted{% endblock %}
+{% block content %}<header class="page-head"><div><p class="eyebrow"><span></span> PERMISSIONS</p><h1>That page is restricted.</h1><p>Your account doesn't have access to this action. If you think that's a mistake, contact your HR team.</p><a class="button primary" href="{% url 'dashboard' %}">Back to overview →</a></div></header>{% endblock %}

@@ -1,0 +1,9 @@
+{% if employee and employee.active %}
+  {% if not today_row %}
+    <form method="post" action="{% url 'clock' 'in' %}">{% csrf_token %}<button type="submit" class="button primary">Clock in <span aria-hidden="true">→</span></button></form>
+  {% elif not today_row.clock_out %}
+    <form method="post" action="{% url 'clock' 'out' %}">{% csrf_token %}<button type="submit" class="button primary">Clock out <span aria-hidden="true">→</span></button></form>
+  {% else %}
+    <span class="badge approved">Shift complete</span>
+  {% endif %}
+{% endif %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="pageline">WORKSPACE / EMPLOYEES</div>
+<header class="page-head"><div><p class="eyebrow"><span></span> TEAM DIRECTORY</p><h1>Employees</h1><p>Manage the team roster. Employee salaries are visible to authorised HR staff.</p></div></header>
+<div class="two-col form-split">
+<section class="panel table-panel"><div class="section-title"><div><p class="eyebrow">TEAM ROSTER</p><h2>Employee records</h2></div></div><div class="table-wrap" role="region" aria-label="Employee records" tabindex="0"><table>
+<thead><tr><th scope="col">Employee</th><th scope="col">Department and role</th><th scope="col">Base salary</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td><strong>{{ row.name }}</strong><small>{{ row.employee_code }}</small></td><td>{{ row.department }}<small>{{ row.job_title }}</small></td><td class="money">₹{{ row.base_salary|floatformat:2 }}</td><td><span class="badge {% if row.active %}approved{% else %}neutral{% endif %}">{{ row.active|yesno:"Active,Inactive" }}</span></td></tr>{% empty %}<tr><td colspan="4" class="empty">No employees yet. Add or link the first account.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="panel"><div class="section-title"><div><p class="eyebrow">ONBOARDING</p><h2>Add or link employee</h2></div></div><p class="muted">For a self-registered account, enter its exact username and leave name and password blank.</p><form method="post" class="stack">{% csrf_token %}{{ form.as_div }}<button type="submit" class="button primary">Save employee →</button></form></section>
+</div>
+{% endblock %}

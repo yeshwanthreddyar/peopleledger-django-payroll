@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="pageline"><span>WORKSPACE / ATTENDANCE</span><time>{{ today|date:"D, j M Y" }}</time></div>
+<header class="page-head"><div><p class="eyebrow"><span></span> TIME TRACKING</p><h1>Attendance</h1><p>Start and finish your shift. Completed weekdays count towards the demo payroll calculation.</p></div>{% include "people/clock_buttons.html" %}</header>
+<section class="panel table-panel"><div class="section-title"><div><p class="eyebrow">THE RECORD</p><h2>Attendance history</h2></div><span class="badge neutral">Latest 90 entries</span></div><div class="table-wrap" role="region" aria-label="Attendance history" tabindex="0"><table>
+<thead><tr><th scope="col">Employee</th><th scope="col">Date</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td><strong>{{ row.employee.name }}</strong></td><td>{{ row.date|date:"j M Y" }}</td><td>{{ row.clock_in|time:"H:i" }}</td><td>{{ row.clock_out|time:"H:i"|default:"—" }}</td><td>{% if row.clock_out %}<span class="badge approved">Complete</span>{% else %}<span class="badge pending">Open shift</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No attendance entries yet. Clock in to start a shift.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

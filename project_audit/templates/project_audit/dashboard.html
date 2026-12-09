@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Audit dashboard | {{ project }}</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'project_audit/dashboard.css' %}">
+</head>
+<body class="{{ accent }}">
+<main>
+  <header class="masthead">
+    <div class="topline"><span>{{ project }} / Administration</span><a href="{% url 'admin:index' %}">Django Admin &rsaquo;</a></div>
+    <div class="hero">
+      <div><p class="eyebrow"><span aria-hidden="true"></span> Superuser only &middot; Read-only</p>
+        <h1>Audit dashboard</h1>
+        <p>Review application requests, sign-in events, and changes made through Django Admin.</p></div>
+      <div class="tally"><strong>{{ page.paginator.count }}</strong><span>Matching events</span></div>
+    </div>
+  </header>
+  <section class="surface" aria-labelledby="timeline">
+    <h2 id="timeline">Activity timeline</h2>
+    <form method="get" class="filters">
+      <label>Event type
+        <select name="kind">
+          <option value="all" {% if category == 'all' %}selected{% endif %}>All logs</option>
+          <option value="request" {% if category == 'request' %}selected{% endif %}>App requests</option>
+          <option value="auth" {% if category == 'auth' %}selected{% endif %}>Sign-in events</option>
+          <option value="admin" {% if category == 'admin' %}selected{% endif %}>Admin changes</option>
+        </select>
+      </label>
+      <label class="search">Search<input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Route, user ID, status, or model"></label>
+      <button type="submit">Apply filters</button>
+      {% if query or category != 'all' %}<a href="{% url 'project-audit-dashboard' %}">Clear</a>{% endif %}
+    </form>
+    <div class="table-shell" role="region" aria-label="Audit event results" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Time</th><th scope="col">Source</th><th scope="col">Event</th><th scope="col">Actor ID</th><th scope="col">Route / record type</th><th scope="col">Status / record ID</th></tr></thead>
+        <tbody>
+        {% for row in page %}
+          <tr>
+            <td><time datetime="{{ row.occurred|date:'c' }}">{{ row.occurred|date:"d M Y, H:i:s T" }}</time></td>
+            <td><span class="tag">{{ row.stream }}</span></td>
+            <td><strong>{{ row.label|capfirst }}</strong>{% if row.verb %} <small>{{ row.verb }}</small>{% endif %}</td>
+            <td>{{ row.actor|default:"&ndash;" }}</td>
+            <td><code>{{ row.target }}</code></td>
+            <td>{{ row.detail|default:"&ndash;" }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="6" class="empty">No events match these filters.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <nav class="pager" aria-label="Log pages">
+      {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+    </nav>
+  </section>
+  <footer>Only events recorded by this project are shown. Request bodies, passwords, and uploaded files are not displayed.</footer>
+</main>
+</body>
+</html>

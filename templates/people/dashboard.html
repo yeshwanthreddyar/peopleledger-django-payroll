@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="pageline"><span>WORKSPACE / OVERVIEW</span><time>{{ today|date:"D, j M Y" }}</time></div>
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow"><span></span> {% if manager %}Human resources{% else %}Employee self-service{% endif %}</p>
+    <h1>People at the<br class="hero-break"> centre.</h1>
+    <p>Good to see you, {{ user.first_name|default:user.username }}. {% if manager %}Stay on top of attendance, leave and monthly payroll from one workspace.{% else %}Record your shifts, plan time off and find your payslips.{% endif %}</p>
+    <div class="actions">{% if manager %}<a class="button primary" href="{% url 'employees' %}">View employees <span aria-hidden="true">→</span></a>{% elif not employee %}<span class="badge pending">Awaiting HR profile</span>{% else %}{% include "people/clock_buttons.html" %}{% endif %}<a class="button secondary" href="{% url 'payroll' %}">View payroll</a></div>
+  </div>
+  {% include "people/artwork.html" %}
+</section>
+{% if not employee and not manager %}<div class="notice">Your account is active, but it is not linked to an employee record yet. Ask HR to link the username <strong>{{ user.username }}</strong>.</div>{% endif %}
+<section class="metrics" aria-label="Key HR indicators">
+  {% if manager %}<article class="metric"><span class="metric-icon mint" aria-hidden="true">⊕</span><span class="metric-label">Active employees</span><strong>{{ headcount }}</strong><small>People on the team</small></article>{% endif %}
+  <article class="metric"><span class="metric-icon yellow" aria-hidden="true">◷</span><span class="metric-label">{% if manager %}Clocked in today{% else %}Shifts logged today{% endif %}</span><strong>{{ today_count }}</strong><small>Attendance record</small></article>
+  <article class="metric"><span class="metric-icon rose" aria-hidden="true">◇</span><span class="metric-label">Pending leave</span><strong>{{ pending_count }}</strong><small>Awaiting a decision</small></article>
+  <article class="metric"><span class="metric-icon mint" aria-hidden="true">≋</span><span class="metric-label">Latest monthly net pay</span><strong>{% if last_net is not None %}₹{{ last_net|floatformat:2 }}{% else %}Not run{% endif %}</strong><small>{% if perms.people.run_payroll %}All payslips in the most recent run{% else %}Your most recent payslip{% endif %}</small></article>
+</section>
+<div class="two-col">
+  <section class="panel"><div class="section-title"><div><p class="eyebrow">TIME OFF</p><h2>Recent leave</h2></div><a href="{% url 'leaves' %}" class="link">View all →</a></div>
+  <ul class="ledger-list">{% for row in recent_leave %}<li><span><strong>{{ row.employee.name }}</strong><small>{{ row.start|date:"j M" }} to {{ row.end|date:"j M" }}</small></span><span class="badge {{ row.status }}">{{ row.get_status_display }}</span></li>{% empty %}<li class="empty">No leave requests yet.</li>{% endfor %}</ul></section>
+  <section class="panel"><div class="section-title"><div><p class="eyebrow">COMPENSATION</p><h2>Recent payslips</h2></div><a href="{% url 'payroll' %}" class="link">View payroll →</a></div>
+  <ul class="ledger-list">{% for row in recent_slips %}<li><span><strong>{{ row.employee.name }}</strong><small>{{ row.period|date:"M Y" }}</small></span><a class="link" href="{% url 'payslip-pdf' row.pk %}" aria-label="Download {{ row.employee.name }} payslip for {{ row.period|date:'M Y' }}">PDF ↓</a></li>{% empty %}<li class="empty">No payslips yet. Completed payroll runs will appear here.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="auth-head"><a class="brand" href="{% url 'login' %}"><span class="brand-mark" aria-hidden="true">PL</span><span>PeopleLedger<small>WORKFORCE STUDIO</small></span></a><a class="button secondary" href="{% url 'login' %}">Sign in</a></div>
+<div class="auth-shell">
+<section class="auth-hero"><p class="eyebrow"><span></span> THE EMPLOYEE PORTAL</p><h1>Your work.<br>Your records.</h1><p>Set up your login, then HR can connect it to your employee record.</p>{% include "people/artwork.html" %}</section>
+<section class="auth-form panel"><p class="eyebrow">GET STARTED</p><h2>Create an account</h2><p>Self-registration does not grant HR access.</p>
+<form method="post" class="stack">{% csrf_token %}{{ form.as_div }}<button type="submit" class="button primary">Create account →</button></form>
+<p class="auth-foot">Already have an account? <a class="link" href="{% url 'login' %}">Sign in</a></p></section>
+</div>
+{% endblock %}

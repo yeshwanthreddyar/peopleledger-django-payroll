@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Leave{% endblock %}
+{% block content %}
+<div class="pageline">WORKSPACE / LEAVE</div>
+<header class="page-head"><div><p class="eyebrow"><span></span> TIME OFF</p><h1>Leave requests</h1><p>Plan paid or unpaid time off. HR can review pending requests here.</p></div></header>
+<div class="{% if employee.active %}two-col form-split{% endif %}">
+<section class="panel table-panel"><div class="section-title"><div><p class="eyebrow">REQUEST LOG</p><h2>Approval history</h2></div></div><div class="table-wrap" role="region" aria-label="Approval history" tabindex="0"><table>
+<thead><tr><th scope="col">Employee</th><th scope="col">Request</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td><strong>{{ row.employee.name }}</strong></td><td><strong>{{ row.start|date:"j M Y" }} – {{ row.end|date:"j M Y" }}</strong><small>{{ row.get_kind_display }} · {{ row.reason }}</small></td><td><span class="badge {{ row.status }}">{{ row.get_status_display }}</span>{% if perms.people.approve_leave and row.status == 'pending' %}<form method="post" action="{% url 'decide-leave' row.pk %}" class="inline-actions">{% csrf_token %}<button name="decision" value="approved" class="mini primary">Approve</button><button name="decision" value="declined" class="mini secondary">Decline</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="3" class="empty">No leave requests to display yet.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% if employee.active %}<section class="panel"><div class="section-title"><div><p class="eyebrow">PLAN AHEAD</p><h2>Request leave</h2></div></div><form method="post" class="stack">{% csrf_token %}{{ form.as_div }}<button class="button primary" type="submit">Send request →</button></form></section>{% endif %}
+</div>
+{% endblock %}
